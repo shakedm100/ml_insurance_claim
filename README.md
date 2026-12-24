@@ -8,7 +8,7 @@ using only fields known when the contract is signed. Course final project (Machi
 | File | Content |
 |---|---|
 | `notebook.ipynb` | Full analysis: data cleaning, leakage check, exploration for management, `prepare_data`, Elastic Net and Random Forest with 10-fold CV, complexity curve, error analysis, fairness analysis |
-| `reports/report.pdf` | The written report |
+| `reports/report.pdf`, `reports/report.docx` | The written report (PDF and Word) |
 | `model.pkl` | The trained **Elastic Net** pipeline (preprocessing + model), fitted on all 45,000 rows |
 | `src/prepare.py` | `prepare_data(df)`: raw `dataset.csv`-shaped DataFrame → model features. Also written by the notebook via `%%writefile` |
 | `src/pipelines.py` | The sklearn pipelines (imputation, scaling, one-hot encoding, model) |
