@@ -1,0 +1,1951 @@
+{
+ "data_issues": {
+  "gender spelled 8 different ways (M, m, Male, male, F, ...)": 1152,
+  "vehicle_value stored as text with thousands separator ('22,000')": 682,
+  "annual_km_estimated = 999999 (placeholder for 'unknown')": 1386,
+  "annual_km_estimated missing": 4311,
+  "prior_claims_5y missing": 3142,
+  "has_telematics = 2 (field is defined as 0/1)": 636,
+  "license_years > driver_age - 16 (impossible)": 153
+ },
+ "target": {
+  "mean": 3050.8416444444442,
+  "std": 7551.768792993774,
+  "share_zero": 0.6490444444444444,
+  "share_over_10k": 0.09242222222222223,
+  "max": 224808.0,
+  "q99": 35486.610000000124
+ },
+ "age_lr": {
+  "intercept": 4933.5919787361,
+  "slope": -39.21537785620301,
+  "pred_18": 4227.715177324446,
+  "pred_90": 1404.207971677829,
+  "pred_0": 4933.5919787361,
+  "pred_100": 1012.0541931157986,
+  "r2": 0.0074425277862023576
+ },
+ "decades": [
+  {
+   "decade": "18-24",
+   "drivers": 3542,
+   "mean_cost": 5838.5463,
+   "std_cost": 12179.0877,
+   "observed_share_over_10k": 0.1688,
+   "normal_P_over_10k": 0.3663,
+   "risk_vs_average": 1.8267
+  },
+  {
+   "decade": "25-29",
+   "drivers": 3500,
+   "mean_cost": 3825.6837,
+   "std_cost": 8423.1861,
+   "observed_share_over_10k": 0.116,
+   "normal_P_over_10k": 0.2318,
+   "risk_vs_average": 1.2551
+  },
+  {
+   "decade": "30-39",
+   "drivers": 8187,
+   "mean_cost": 3048.5148,
+   "std_cost": 7313.4006,
+   "observed_share_over_10k": 0.0925,
+   "normal_P_over_10k": 0.1709,
+   "risk_vs_average": 1.0004
+  },
+  {
+   "decade": "40-49",
+   "drivers": 9359,
+   "mean_cost": 2828.5563,
+   "std_cost": 6946.4179,
+   "observed_share_over_10k": 0.0888,
+   "normal_P_over_10k": 0.1509,
+   "risk_vs_average": 0.9607
+  },
+  {
+   "decade": "50-59",
+   "drivers": 8534,
+   "mean_cost": 2766.578,
+   "std_cost": 6911.6313,
+   "observed_share_over_10k": 0.0812,
+   "normal_P_over_10k": 0.1477,
+   "risk_vs_average": 0.8786
+  },
+  {
+   "decade": "60-69",
+   "drivers": 6587,
+   "mean_cost": 2295.9883,
+   "std_cost": 5890.4932,
+   "observed_share_over_10k": 0.0703,
+   "normal_P_over_10k": 0.0955,
+   "risk_vs_average": 0.7605
+  },
+  {
+   "decade": "70-79",
+   "drivers": 3892,
+   "mean_cost": 2085.3726,
+   "std_cost": 5683.5493,
+   "observed_share_over_10k": 0.0678,
+   "normal_P_over_10k": 0.0819,
+   "risk_vs_average": 0.7339
+  },
+  {
+   "decade": "80+",
+   "drivers": 1399,
+   "mean_cost": 3529.1487,
+   "std_cost": 8588.5644,
+   "observed_share_over_10k": 0.1051,
+   "normal_P_over_10k": 0.2256,
+   "risk_vs_average": 1.1369
+  }
+ ],
+ "feature_table": [
+  {
+   "feature": "km_missing",
+   "formula": "1 if annual km is empty or the 999999 code",
+   "motivation": "Drivers who do not report mileage cost about 88% more"
+  },
+  {
+   "feature": "prior_claims_missing",
+   "formula": "1 if prior_claims_5y is empty",
+   "motivation": "Separates 'unknown' from 'zero'"
+  },
+  {
+   "feature": "log_vehicle_value",
+   "formula": "log(1 + vehicle_value)",
+   "motivation": "Values are right-skewed, with a few very expensive cars"
+  },
+  {
+   "feature": "log_km",
+   "formula": "log(1 + annual_km)",
+   "motivation": "Each extra km adds less risk than the one before"
+  },
+  {
+   "feature": "experience_ratio",
+   "formula": "license_years / (driver_age \u2212 16)",
+   "motivation": "Catches drivers who are inexperienced for their age"
+  },
+  {
+   "feature": "new_driver",
+   "formula": "1 if license_years < 2",
+   "motivation": "The first two years of driving are the riskiest"
+  },
+  {
+   "feature": "prior_claims_rate",
+   "formula": "prior_claims_5y / min(max(license_years,1), 5)",
+   "motivation": "2 claims in 2 years of driving are worse than 2 claims in 5 years"
+  },
+  {
+   "feature": "hp_per_10k_value",
+   "formula": "engine_hp / (vehicle_value / 10,000)",
+   "motivation": "Power relative to the car's value"
+  },
+  {
+   "feature": "young_x_night",
+   "formula": "1[age < 25] \u00d7 pct_night_driving",
+   "motivation": "Night driving is more dangerous for young drivers"
+  },
+  {
+   "feature": "risk_exposure",
+   "formula": "log(1 + hp) \u00d7 (1 + night%/100) \u00d7 (1 + intercity%/100)",
+   "motivation": "Combines engine power with time on risky roads"
+  },
+  {
+   "feature": "age_band",
+   "formula": "driver_age binned 18-24 \u2026 75+",
+   "motivation": "Lets a linear model fit the U-shape"
+  },
+  {
+   "feature": "country_x_vehicle",
+   "formula": "country + '_' + vehicle_type",
+   "motivation": "A US sports car costs far more than 'US' and 'sports' added together"
+  },
+  {
+   "feature": "country_x_usage",
+   "formula": "country + '_' + usage_type",
+   "motivation": "The risk of delivery and professional driving differs by country"
+  },
+  {
+   "feature": "vehicle_x_usage",
+   "formula": "vehicle_type + '_' + usage_type",
+   "motivation": "For example, delivery motorcycles vs leisure motorcycles"
+  },
+  {
+   "feature": "age_x_vehicle",
+   "formula": "age_band + '_' + vehicle_type",
+   "motivation": "Young drivers in sports cars or on motorcycles"
+  },
+  {
+   "feature": "country_x_age",
+   "formula": "country + '_' + age_band",
+   "motivation": "The age curve differs by country"
+  }
+ ],
+ "multiplicative": {
+  "cost": {
+   "BR": {
+    "0.0": 709.0,
+    "1.0": 1152.0,
+    "2.0": 1290.0,
+    "3.0": 2430.0
+   },
+   "DE": {
+    "0.0": 1765.0,
+    "1.0": 2944.0,
+    "2.0": 3855.0,
+    "3.0": 6080.0
+   },
+   "ES": {
+    "0.0": 1074.0,
+    "1.0": 1371.0,
+    "2.0": 2255.0,
+    "3.0": 3277.0
+   },
+   "FR": {
+    "0.0": 1292.0,
+    "1.0": 1954.0,
+    "2.0": 3630.0,
+    "3.0": 4702.0
+   },
+   "GB": {
+    "0.0": 1285.0,
+    "1.0": 2131.0,
+    "2.0": 3082.0,
+    "3.0": 4609.0
+   },
+   "IL": {
+    "0.0": 1901.0,
+    "1.0": 2595.0,
+    "2.0": 3746.0,
+    "3.0": 6092.0
+   },
+   "IT": {
+    "0.0": 1270.0,
+    "1.0": 1717.0,
+    "2.0": 2210.0,
+    "3.0": 4581.0
+   },
+   "JP": {
+    "0.0": 753.0,
+    "1.0": 801.0,
+    "2.0": 1555.0,
+    "3.0": 3599.0
+   },
+   "PL": {
+    "0.0": 735.0,
+    "1.0": 1023.0,
+    "2.0": 1549.0,
+    "3.0": 2530.0
+   },
+   "US": {
+    "0.0": 3662.0,
+    "1.0": 5265.0,
+    "2.0": 7726.0,
+    "3.0": 11677.0
+   }
+  },
+  "ratio": {
+   "BR": {
+    "0.0": 1.0,
+    "1.0": 1.63,
+    "2.0": 1.82,
+    "3.0": 3.43
+   },
+   "DE": {
+    "0.0": 1.0,
+    "1.0": 1.67,
+    "2.0": 2.18,
+    "3.0": 3.44
+   },
+   "ES": {
+    "0.0": 1.0,
+    "1.0": 1.28,
+    "2.0": 2.1,
+    "3.0": 3.05
+   },
+   "FR": {
+    "0.0": 1.0,
+    "1.0": 1.51,
+    "2.0": 2.81,
+    "3.0": 3.64
+   },
+   "GB": {
+    "0.0": 1.0,
+    "1.0": 1.66,
+    "2.0": 2.4,
+    "3.0": 3.59
+   },
+   "IL": {
+    "0.0": 1.0,
+    "1.0": 1.37,
+    "2.0": 1.97,
+    "3.0": 3.2
+   },
+   "IT": {
+    "0.0": 1.0,
+    "1.0": 1.35,
+    "2.0": 1.74,
+    "3.0": 3.61
+   },
+   "JP": {
+    "0.0": 1.0,
+    "1.0": 1.06,
+    "2.0": 2.06,
+    "3.0": 4.78
+   },
+   "PL": {
+    "0.0": 1.0,
+    "1.0": 1.39,
+    "2.0": 2.11,
+    "3.0": 3.44
+   },
+   "US": {
+    "0.0": 1.0,
+    "1.0": 1.44,
+    "2.0": 2.11,
+    "3.0": 3.19
+   }
+  }
+ },
+ "complexity_curve": [
+  {
+   "min_samples_leaf": 1,
+   "train_rmse": 2408.7,
+   "cv_rmse": 6516.5,
+   "cv_rmse_std": 349.5,
+   "gap": 4107.8
+  },
+  {
+   "min_samples_leaf": 5,
+   "train_rmse": 4681.6,
+   "cv_rmse": 6467.1,
+   "cv_rmse_std": 378.5,
+   "gap": 1785.5
+  },
+  {
+   "min_samples_leaf": 20,
+   "train_rmse": 5914.9,
+   "cv_rmse": 6482.8,
+   "cv_rmse_std": 395.9,
+   "gap": 568.0
+  },
+  {
+   "min_samples_leaf": 60,
+   "train_rmse": 6343.6,
+   "cv_rmse": 6551.2,
+   "cv_rmse_std": 410.7,
+   "gap": 207.6
+  },
+  {
+   "min_samples_leaf": 200,
+   "train_rmse": 6615.9,
+   "cv_rmse": 6679.0,
+   "cv_rmse_std": 435.7,
+   "gap": 63.1
+  },
+  {
+   "min_samples_leaf": 500,
+   "train_rmse": 6779.2,
+   "cv_rmse": 6801.6,
+   "cv_rmse_std": 448.2,
+   "gap": 22.5
+  }
+ ],
+ "best_leaf": 5,
+ "const_rmse": 7538.288170518436,
+ "cv_summary": [
+  {
+   "model": "Constant (mean)",
+   "metric": "RMSE",
+   "mean": 7538.2882,
+   "std": 478.7132,
+   "median": 7587.5464,
+   "min": 6845.2188,
+   "max": 8216.127
+  },
+  {
+   "model": "Constant (mean)",
+   "metric": "MAE",
+   "mean": 4196.2694,
+   "std": 95.1704,
+   "median": 4201.6701,
+   "min": 4013.0167,
+   "max": 4391.7324
+  },
+  {
+   "model": "Constant (mean)",
+   "metric": "R2",
+   "mean": -0.0003,
+   "std": 0.0005,
+   "median": -0.0,
+   "min": -0.0013,
+   "max": -0.0
+  },
+  {
+   "model": "Baseline linear",
+   "metric": "RMSE",
+   "mean": 6763.789,
+   "std": 404.1615,
+   "median": 6816.7368,
+   "min": 6218.8696,
+   "max": 7309.9509
+  },
+  {
+   "model": "Baseline linear",
+   "metric": "MAE",
+   "mean": 3786.0902,
+   "std": 72.285,
+   "median": 3777.1341,
+   "min": 3688.0465,
+   "max": 3941.8616
+  },
+  {
+   "model": "Baseline linear",
+   "metric": "R2",
+   "mean": 0.1942,
+   "std": 0.0152,
+   "median": 0.1926,
+   "min": 0.1735,
+   "max": 0.2215
+  },
+  {
+   "model": "Additive Elastic Net (no interactions)",
+   "metric": "RMSE",
+   "mean": 6597.9108,
+   "std": 376.2377,
+   "median": 6643.166,
+   "min": 6077.7413,
+   "max": 7076.0977
+  },
+  {
+   "model": "Additive Elastic Net (no interactions)",
+   "metric": "MAE",
+   "mean": 3650.5491,
+   "std": 70.4245,
+   "median": 3640.9292,
+   "min": 3548.542,
+   "max": 3803.8298
+  },
+  {
+   "model": "Additive Elastic Net (no interactions)",
+   "metric": "R2",
+   "mean": 0.233,
+   "std": 0.0195,
+   "median": 0.2298,
+   "min": 0.2106,
+   "max": 0.2683
+  },
+  {
+   "model": "Elastic Net",
+   "metric": "RMSE",
+   "mean": 6407.6231,
+   "std": 352.2652,
+   "median": 6435.6528,
+   "min": 5864.4812,
+   "max": 6847.5444
+  },
+  {
+   "model": "Elastic Net",
+   "metric": "MAE",
+   "mean": 3423.2884,
+   "std": 81.3439,
+   "median": 3420.1006,
+   "min": 3299.4425,
+   "max": 3596.3878
+  },
+  {
+   "model": "Elastic Net",
+   "metric": "R2",
+   "mean": 0.2763,
+   "std": 0.0225,
+   "median": 0.2696,
+   "min": 0.2527,
+   "max": 0.3178
+  },
+  {
+   "model": "Random Forest (leaf=5)",
+   "metric": "RMSE",
+   "mean": 6467.1005,
+   "std": 378.4711,
+   "median": 6490.8723,
+   "min": 5875.7636,
+   "max": 6944.0283
+  },
+  {
+   "model": "Random Forest (leaf=5)",
+   "metric": "MAE",
+   "mean": 3448.6655,
+   "std": 86.6619,
+   "median": 3454.424,
+   "min": 3314.6627,
+   "max": 3622.4071
+  },
+  {
+   "model": "Random Forest (leaf=5)",
+   "metric": "R2",
+   "mean": 0.2632,
+   "std": 0.0184,
+   "median": 0.2588,
+   "min": 0.2428,
+   "max": 0.3002
+  }
+ ],
+ "fold_rmse": {
+  "Elastic Net": [
+   6832.5,
+   6430.9,
+   6655.5,
+   5864.5,
+   6713.2,
+   6127.5,
+   6062.1,
+   6847.5,
+   6440.4,
+   6102.0
+  ],
+  "Random Forest": [
+   6941.9,
+   6458.8,
+   6712.3,
+   5875.8,
+   6789.6,
+   6162.9,
+   6106.3,
+   6944.0,
+   6522.9,
+   6156.5
+  ]
+ },
+ "paired": {
+  "enet_vs_rf": {
+   "mean_diff": -59.47742305305756,
+   "sd_diff": 31.344267576118387,
+   "a_wins": 10,
+   "sign_test_p": 0.001953125,
+   "diffs": [
+    -109.4,
+    -28.0,
+    -56.7,
+    -11.3,
+    -76.4,
+    -35.4,
+    -44.2,
+    -96.5,
+    -82.5,
+    -54.5
+   ]
+  },
+  "leaf5_vs_leaf20": {
+   "mean_diff": -15.744488239060228,
+   "sd_diff": 27.835149791686668,
+   "a_wins": 7,
+   "sign_test_p": 0.34375,
+   "diffs": [
+    -24.2,
+    -1.3,
+    5.0,
+    -2.5,
+    -17.3,
+    6.1,
+    8.8,
+    -77.2,
+    -49.3,
+    -5.6
+   ]
+  }
+ },
+ "oof_checks": {
+  "top10_zero_rate": 0.4017777777777778,
+  "top1_zero_rate": 0.26,
+  "negative_pred_share": 0.03728888888888889,
+  "min_pred": -2923.2668998623867
+ },
+ "final_enet": {
+  "alpha": 13.14490330528368,
+  "l1_ratio": 0.9,
+  "n_features": 2173,
+  "n_nonzero": 1596,
+  "n_inputs_before_pairs": 67,
+  "n_iter": 177,
+  "max_iter": 3000
+ },
+ "age_coefs_main": {
+  "age_band_75+": 24.2,
+  "new_driver": 20.4,
+  "age_band_18-24": 17.8,
+  "young_x_night": 4.6,
+  "experience_ratio": -2.2,
+  "age_band_55-64": -2.1,
+  "age_band_45-54": -1.2,
+  "age_band_35-44": -0.1
+ },
+ "age_coefs_inter": {
+  "vehicle_value \u00d7 new_driver": 124.2,
+  "engine_hp \u00d7 new_driver": 86.9,
+  "country_US \u00d7 age_band_18-24": 78.9,
+  "vehicle_value \u00d7 age_band_18-24": 74.8,
+  "new_driver \u00d7 country_US": 74.6,
+  "engine_hp \u00d7 age_band_18-24": 74.5,
+  "vehicle_value \u00d7 age_band_75+": 70.5,
+  "vehicle_value \u00d7 young_x_night": 67.3,
+  "vehicle_value \u00d7 experience_ratio": -65.4,
+  "country_US \u00d7 age_band_75+": 62.8,
+  "driver_age \u00d7 license_years": 62.2,
+  "engine_hp \u00d7 young_x_night": 54.6
+ },
+ "enet_age_effect": {
+  "18": 4192.006779813687,
+  "21": 3650.1465594341253,
+  "25": 2961.8315998442317,
+  "30": 2945.547660532917,
+  "40": 2860.6610585997473,
+  "50": 2821.685526671296,
+  "60": 2770.84651520069,
+  "70": 2922.535275428627,
+  "80": 3620.637891332505,
+  "90": 3548.3625017502122
+ },
+ "enet_age_effect_sports": {
+  "18": 11415.794282939138,
+  "21": 10278.82494845227,
+  "25": 7649.027211622272,
+  "30": 7551.2115503972345,
+  "40": 7162.426017268601,
+  "50": 6846.130826012684,
+  "60": 6426.694143416765,
+  "70": 6560.468023917541,
+  "80": 8974.408342764013,
+  "90": 8747.089288228797
+ },
+ "enet_age_effect_small": {
+  "18": 1453.927887267375,
+  "21": 1225.6536842009964,
+  "25": 1122.4524771023184,
+  "30": 1107.1439867099482,
+  "40": 1085.7068524662727,
+  "50": 1025.2425197262528,
+  "60": 1034.8937750478372,
+  "70": 970.907789265011,
+  "80": 1007.3019883016697,
+  "90": 937.0172971170069
+ },
+ "outliers": [
+  {
+   "index": 2108,
+   "kind": "over",
+   "pred": 61673.0,
+   "other_pred": 23177.0,
+   "annual_claim_cost": 0,
+   "driver_age": 19,
+   "gender": "F",
+   "country": "FR",
+   "vehicle_type": "sports",
+   "usage_type": "leisure",
+   "engine_hp": 405,
+   "vehicle_value": "582000",
+   "license_years": 1,
+   "prior_claims_5y": 1.0,
+   "violations_3y": 0,
+   "annual_km_estimated": 6500.0,
+   "pct_night_driving": 5,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 12747,
+   "kind": "over",
+   "pred": 43119.0,
+   "other_pred": 40283.0,
+   "annual_claim_cost": 0,
+   "driver_age": 60,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "sports",
+   "usage_type": "commute",
+   "engine_hp": 421,
+   "vehicle_value": "632500",
+   "license_years": 42,
+   "prior_claims_5y": 4.0,
+   "violations_3y": 2,
+   "annual_km_estimated": 32500.0,
+   "pct_night_driving": 5,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 43457,
+   "kind": "over",
+   "pred": 37857.0,
+   "other_pred": 29213.0,
+   "annual_claim_cost": 0,
+   "driver_age": 21,
+   "gender": "M",
+   "country": "DE",
+   "vehicle_type": "sports",
+   "usage_type": "leisure",
+   "engine_hp": 339,
+   "vehicle_value": "504500",
+   "license_years": 4,
+   "prior_claims_5y": 3.0,
+   "violations_3y": 2,
+   "annual_km_estimated": 9000.0,
+   "pct_night_driving": 45,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 1821,
+   "kind": "over",
+   "pred": 35608.0,
+   "other_pred": 45083.0,
+   "annual_claim_cost": 0,
+   "driver_age": 31,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "suv",
+   "usage_type": "professional",
+   "engine_hp": 164,
+   "vehicle_value": "229000",
+   "license_years": 10,
+   "prior_claims_5y": 6.0,
+   "violations_3y": 0,
+   "annual_km_estimated": 999999.0,
+   "pct_night_driving": 40,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 14470,
+   "kind": "over",
+   "pred": 35046.0,
+   "other_pred": 35637.0,
+   "annual_claim_cost": 0,
+   "driver_age": 22,
+   "gender": "M",
+   "country": "IL",
+   "vehicle_type": "sports",
+   "usage_type": "commute",
+   "engine_hp": 290,
+   "vehicle_value": "541500",
+   "license_years": 5,
+   "prior_claims_5y": 2.0,
+   "violations_3y": 2,
+   "annual_km_estimated": 13000.0,
+   "pct_night_driving": 25,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 39554,
+   "kind": "over",
+   "pred": 34433.0,
+   "other_pred": 24667.0,
+   "annual_claim_cost": 0,
+   "driver_age": 24,
+   "gender": "M",
+   "country": "GB",
+   "vehicle_type": "sports",
+   "usage_type": "commute",
+   "engine_hp": 377,
+   "vehicle_value": "442000",
+   "license_years": 7,
+   "prior_claims_5y": 6.0,
+   "violations_3y": 2,
+   "annual_km_estimated": 5500.0,
+   "pct_night_driving": 30,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 11546,
+   "kind": "over",
+   "pred": 32595.0,
+   "other_pred": 33301.0,
+   "annual_claim_cost": 0,
+   "driver_age": 49,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "sports",
+   "usage_type": "delivery",
+   "engine_hp": 283,
+   "vehicle_value": "135000",
+   "license_years": 7,
+   "prior_claims_5y": 4.0,
+   "violations_3y": 2,
+   "annual_km_estimated": 999999.0,
+   "pct_night_driving": 30,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 17181,
+   "kind": "over",
+   "pred": 32241.0,
+   "other_pred": 36844.0,
+   "annual_claim_cost": 0,
+   "driver_age": 62,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "sports",
+   "usage_type": "admin_work",
+   "engine_hp": 333,
+   "vehicle_value": "379500",
+   "license_years": 45,
+   "prior_claims_5y": 5.0,
+   "violations_3y": 1,
+   "annual_km_estimated": 27500.0,
+   "pct_night_driving": 0,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 30957,
+   "kind": "over",
+   "pred": 32185.0,
+   "other_pred": 40634.0,
+   "annual_claim_cost": 0,
+   "driver_age": 65,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "pickup",
+   "usage_type": "professional",
+   "engine_hp": 255,
+   "vehicle_value": "173500",
+   "license_years": 46,
+   "prior_claims_5y": 3.0,
+   "violations_3y": 1,
+   "annual_km_estimated": NaN,
+   "pct_night_driving": 45,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 34520,
+   "kind": "over",
+   "pred": 31559.0,
+   "other_pred": 23462.0,
+   "annual_claim_cost": 0,
+   "driver_age": 18,
+   "gender": "F",
+   "country": "IT",
+   "vehicle_type": "sports",
+   "usage_type": "leisure",
+   "engine_hp": 416,
+   "vehicle_value": "458000",
+   "license_years": 0,
+   "prior_claims_5y": NaN,
+   "violations_3y": 0,
+   "annual_km_estimated": 4500.0,
+   "pct_night_driving": 10,
+   "claim_count": 0,
+   "at_fault": NaN
+  },
+  {
+   "index": 37523,
+   "kind": "under",
+   "pred": 32546.0,
+   "other_pred": 35371.0,
+   "annual_claim_cost": 224808,
+   "driver_age": 23,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "pickup",
+   "usage_type": "professional",
+   "engine_hp": 299,
+   "vehicle_value": "138500",
+   "license_years": 5,
+   "prior_claims_5y": 4.0,
+   "violations_3y": 1,
+   "annual_km_estimated": NaN,
+   "pct_night_driving": 25,
+   "claim_count": 4,
+   "at_fault": 1.0
+  },
+  {
+   "index": 26042,
+   "kind": "under",
+   "pred": 16196.0,
+   "other_pred": 23236.0,
+   "annual_claim_cost": 156823,
+   "driver_age": 19,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "suv",
+   "usage_type": "leisure",
+   "engine_hp": 188,
+   "vehicle_value": "123000",
+   "license_years": 0,
+   "prior_claims_5y": NaN,
+   "violations_3y": 0,
+   "annual_km_estimated": 11500.0,
+   "pct_night_driving": 0,
+   "claim_count": 5,
+   "at_fault": 1.0
+  },
+  {
+   "index": 3002,
+   "kind": "under",
+   "pred": 14708.0,
+   "other_pred": 18384.0,
+   "annual_claim_cost": 126128,
+   "driver_age": 27,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "suv",
+   "usage_type": "commute",
+   "engine_hp": 318,
+   "vehicle_value": "229500",
+   "license_years": 10,
+   "prior_claims_5y": 2.0,
+   "violations_3y": 0,
+   "annual_km_estimated": 11500.0,
+   "pct_night_driving": 0,
+   "claim_count": 3,
+   "at_fault": 1.0
+  },
+  {
+   "index": 18758,
+   "kind": "under",
+   "pred": 18438.0,
+   "other_pred": 22361.0,
+   "annual_claim_cost": 128531,
+   "driver_age": 39,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "sports",
+   "usage_type": "commute",
+   "engine_hp": 476,
+   "vehicle_value": "453500",
+   "license_years": 21,
+   "prior_claims_5y": 2.0,
+   "violations_3y": 0,
+   "annual_km_estimated": 12000.0,
+   "pct_night_driving": 5,
+   "claim_count": 2,
+   "at_fault": 1.0
+  },
+  {
+   "index": 28389,
+   "kind": "under",
+   "pred": 34485.0,
+   "other_pred": 31756.0,
+   "annual_claim_cost": 143338,
+   "driver_age": 56,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "suv",
+   "usage_type": "professional",
+   "engine_hp": 191,
+   "vehicle_value": "213500",
+   "license_years": 37,
+   "prior_claims_5y": 6.0,
+   "violations_3y": 2,
+   "annual_km_estimated": NaN,
+   "pct_night_driving": 15,
+   "claim_count": 5,
+   "at_fault": 0.0
+  },
+  {
+   "index": 8412,
+   "kind": "under",
+   "pred": 32336.0,
+   "other_pred": 30952.0,
+   "annual_claim_cost": 140119,
+   "driver_age": 33,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "sports",
+   "usage_type": "commute",
+   "engine_hp": 425,
+   "vehicle_value": "407000",
+   "license_years": 16,
+   "prior_claims_5y": 5.0,
+   "violations_3y": 2,
+   "annual_km_estimated": 12500.0,
+   "pct_night_driving": 0,
+   "claim_count": 2,
+   "at_fault": 0.0
+  },
+  {
+   "index": 4876,
+   "kind": "under",
+   "pred": 23751.0,
+   "other_pred": 21949.0,
+   "annual_claim_cost": 126986,
+   "driver_age": 24,
+   "gender": "F",
+   "country": "US",
+   "vehicle_type": "pickup",
+   "usage_type": "commute",
+   "engine_hp": 262,
+   "vehicle_value": "114500",
+   "license_years": 5,
+   "prior_claims_5y": 3.0,
+   "violations_3y": 2,
+   "annual_km_estimated": 57500.0,
+   "pct_night_driving": 5,
+   "claim_count": 5,
+   "at_fault": 1.0
+  },
+  {
+   "index": 21109,
+   "kind": "under",
+   "pred": 10872.0,
+   "other_pred": 8363.0,
+   "annual_claim_cost": 113288,
+   "driver_age": 58,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "pickup",
+   "usage_type": "commute",
+   "engine_hp": 230,
+   "vehicle_value": "103500",
+   "license_years": 40,
+   "prior_claims_5y": NaN,
+   "violations_3y": 1,
+   "annual_km_estimated": 25000.0,
+   "pct_night_driving": 0,
+   "claim_count": 3,
+   "at_fault": 1.0
+  },
+  {
+   "index": 27457,
+   "kind": "under",
+   "pred": 25380.0,
+   "other_pred": 19861.0,
+   "annual_claim_cost": 125734,
+   "driver_age": 18,
+   "gender": "F",
+   "country": "DE",
+   "vehicle_type": "sports",
+   "usage_type": "leisure",
+   "engine_hp": 486,
+   "vehicle_value": "255000",
+   "license_years": 0,
+   "prior_claims_5y": NaN,
+   "violations_3y": 0,
+   "annual_km_estimated": 6500.0,
+   "pct_night_driving": 25,
+   "claim_count": 4,
+   "at_fault": 1.0
+  },
+  {
+   "index": 596,
+   "kind": "under",
+   "pred": 5291.0,
+   "other_pred": 7090.0,
+   "annual_claim_cost": 102223,
+   "driver_age": 80,
+   "gender": "M",
+   "country": "US",
+   "vehicle_type": "sedan",
+   "usage_type": "leisure",
+   "engine_hp": 138,
+   "vehicle_value": "109500",
+   "license_years": 63,
+   "prior_claims_5y": 0.0,
+   "violations_3y": 0,
+   "annual_km_estimated": 8000.0,
+   "pct_night_driving": 30,
+   "claim_count": 3,
+   "at_fault": 1.0
+  }
+ ],
+ "outlier_patterns": [
+  {
+   "column": "country",
+   "group": "over",
+   "most common": "US",
+   "share in outliers": 0.5,
+   "share in all drivers": 0.22
+  },
+  {
+   "column": "country",
+   "group": "under",
+   "most common": "US",
+   "share in outliers": 0.9,
+   "share in all drivers": 0.22
+  },
+  {
+   "column": "vehicle_type",
+   "group": "over",
+   "most common": "sports",
+   "share in outliers": 0.8,
+   "share in all drivers": 0.041
+  },
+  {
+   "column": "vehicle_type",
+   "group": "under",
+   "most common": "pickup",
+   "share in outliers": 0.3,
+   "share in all drivers": 0.066
+  },
+  {
+   "column": "usage_type",
+   "group": "over",
+   "most common": "leisure",
+   "share in outliers": 0.3,
+   "share in all drivers": 0.317
+  },
+  {
+   "column": "usage_type",
+   "group": "under",
+   "most common": "commute",
+   "share in outliers": 0.5,
+   "share in all drivers": 0.413
+  }
+ ],
+ "outlier_numeric": [
+  {
+   "index": "driver_age",
+   "all drivers": 47.0,
+   "over-predicted (median)": 27.5,
+   "under-predicted (median)": 30.0
+  },
+  {
+   "index": "engine_hp",
+   "all drivers": 137.0,
+   "over-predicted (median)": 336.0,
+   "under-predicted (median)": 280.5
+  },
+  {
+   "index": "prior_claims_5y",
+   "all drivers": 1.0,
+   "over-predicted (median)": 4.0,
+   "under-predicted (median)": 3.0
+  },
+  {
+   "index": "violations_3y",
+   "all drivers": 0.0,
+   "over-predicted (median)": 1.5,
+   "under-predicted (median)": 0.5
+  },
+  {
+   "index": "claim_count",
+   "all drivers": 0.0,
+   "over-predicted (median)": 0.0,
+   "under-predicted (median)": 3.5
+  },
+  {
+   "index": "annual_claim_cost",
+   "all drivers": 0.0,
+   "over-predicted (median)": 0.0,
+   "under-predicted (median)": 127758.5
+  }
+ ],
+ "outlier_overlap": {
+  "n_overlap": 14,
+  "overlap_under": 9,
+  "overlap_over": 5,
+  "other_over_top": [
+   {
+    "driver_age": 31,
+    "country": "US",
+    "vehicle_type": "suv",
+    "usage_type": "professional",
+    "engine_hp": 164,
+    "vehicle_value": "229000",
+    "annual_claim_cost": 0,
+    "pred": 45083.0
+   },
+   {
+    "driver_age": 65,
+    "country": "US",
+    "vehicle_type": "pickup",
+    "usage_type": "professional",
+    "engine_hp": 255,
+    "vehicle_value": "173500",
+    "annual_claim_cost": 0,
+    "pred": 40634.0
+   },
+   {
+    "driver_age": 18,
+    "country": "US",
+    "vehicle_type": "suv",
+    "usage_type": "leisure",
+    "engine_hp": 194,
+    "vehicle_value": "128000",
+    "annual_claim_cost": 0,
+    "pred": 40334.0
+   },
+   {
+    "driver_age": 60,
+    "country": "US",
+    "vehicle_type": "sports",
+    "usage_type": "commute",
+    "engine_hp": 421,
+    "vehicle_value": "632500",
+    "annual_claim_cost": 0,
+    "pred": 40283.0
+   },
+   {
+    "driver_age": 20,
+    "country": "US",
+    "vehicle_type": "sports",
+    "usage_type": "leisure",
+    "engine_hp": 289,
+    "vehicle_value": "261500",
+    "annual_claim_cost": 0,
+    "pred": 39031.0
+   },
+   {
+    "driver_age": 20,
+    "country": "US",
+    "vehicle_type": "sports",
+    "usage_type": "leisure",
+    "engine_hp": 360,
+    "vehicle_value": "175500",
+    "annual_claim_cost": 0,
+    "pred": 38513.0
+   },
+   {
+    "driver_age": 62,
+    "country": "US",
+    "vehicle_type": "sports",
+    "usage_type": "admin_work",
+    "engine_hp": 333,
+    "vehicle_value": "379500",
+    "annual_claim_cost": 0,
+    "pred": 36844.0
+   },
+   {
+    "driver_age": 22,
+    "country": "US",
+    "vehicle_type": "sports",
+    "usage_type": "leisure",
+    "engine_hp": 382,
+    "vehicle_value": "264000",
+    "annual_claim_cost": 0,
+    "pred": 36294.0
+   },
+   {
+    "driver_age": 22,
+    "country": "IL",
+    "vehicle_type": "sports",
+    "usage_type": "commute",
+    "engine_hp": 290,
+    "vehicle_value": "541500",
+    "annual_claim_cost": 0,
+    "pred": 35637.0
+   },
+   {
+    "driver_age": 20,
+    "country": "US",
+    "vehicle_type": "sports",
+    "usage_type": "leisure",
+    "engine_hp": 373,
+    "vehicle_value": "211500",
+    "annual_claim_cost": 0,
+    "pred": 35525.0
+   }
+  ]
+ },
+ "flag_rules": [
+  {
+   "model": "Elastic Net",
+   "threshold": 3000,
+   "flagged_%": 31.704,
+   "precision": 0.246,
+   "recall": 0.844,
+   "f1": 0.381
+  },
+  {
+   "model": "Random Forest",
+   "threshold": 3000,
+   "flagged_%": 32.398,
+   "precision": 0.238,
+   "recall": 0.836,
+   "f1": 0.371
+  },
+  {
+   "model": "Elastic Net",
+   "threshold": 4000,
+   "flagged_%": 23.704,
+   "precision": 0.291,
+   "recall": 0.746,
+   "f1": 0.419
+  },
+  {
+   "model": "Random Forest",
+   "threshold": 4000,
+   "flagged_%": 23.318,
+   "precision": 0.29,
+   "recall": 0.731,
+   "f1": 0.415
+  },
+  {
+   "model": "Elastic Net",
+   "threshold": 5000,
+   "flagged_%": 18.016,
+   "precision": 0.336,
+   "recall": 0.655,
+   "f1": 0.444
+  },
+  {
+   "model": "Random Forest",
+   "threshold": 5000,
+   "flagged_%": 17.358,
+   "precision": 0.337,
+   "recall": 0.633,
+   "f1": 0.44
+  },
+  {
+   "model": "Elastic Net",
+   "threshold": 6000,
+   "flagged_%": 13.942,
+   "precision": 0.376,
+   "recall": 0.568,
+   "f1": 0.453
+  },
+  {
+   "model": "Random Forest",
+   "threshold": 6000,
+   "flagged_%": 13.12,
+   "precision": 0.379,
+   "recall": 0.539,
+   "f1": 0.445
+  },
+  {
+   "model": "Elastic Net",
+   "threshold": 7000,
+   "flagged_%": 10.844,
+   "precision": 0.414,
+   "recall": 0.486,
+   "f1": 0.447
+  },
+  {
+   "model": "Random Forest",
+   "threshold": 7000,
+   "flagged_%": 10.033,
+   "precision": 0.42,
+   "recall": 0.456,
+   "f1": 0.437
+  },
+  {
+   "model": "Elastic Net",
+   "threshold": 8000,
+   "flagged_%": 8.604,
+   "precision": 0.449,
+   "recall": 0.418,
+   "f1": 0.433
+  },
+  {
+   "model": "Random Forest",
+   "threshold": 8000,
+   "flagged_%": 7.856,
+   "precision": 0.458,
+   "recall": 0.389,
+   "f1": 0.421
+  },
+  {
+   "model": "Elastic Net",
+   "threshold": 10000,
+   "flagged_%": 5.513,
+   "precision": 0.516,
+   "recall": 0.308,
+   "f1": 0.385
+  },
+  {
+   "model": "Random Forest",
+   "threshold": 10000,
+   "flagged_%": 4.92,
+   "precision": 0.513,
+   "recall": 0.273,
+   "f1": 0.356
+  }
+ ],
+ "base_rate_expensive": 0.09242222222222223,
+ "fairness": [
+  {
+   "model": "Elastic Net",
+   "slice": "gender",
+   "group": "F",
+   "n": 20762,
+   "mean_cost": 2745.7,
+   "RMSE": 5905.1,
+   "MAE": 3164.6,
+   "RMSE_vs_overall_%": -8.0,
+   "MAE_vs_overall_%": -7.6,
+   "bias": 5.5
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "gender",
+   "group": "M",
+   "n": 24238,
+   "mean_cost": 3312.3,
+   "RMSE": 6823.8,
+   "MAE": 3644.9,
+   "RMSE_vs_overall_%": 6.4,
+   "MAE_vs_overall_%": 6.5,
+   "bias": -7.3
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "age group",
+   "group": "65+",
+   "n": 8253,
+   "mean_cost": 2284.4,
+   "RMSE": 5610.2,
+   "MAE": 3002.9,
+   "RMSE_vs_overall_%": -12.6,
+   "MAE_vs_overall_%": -12.3,
+   "bias": -32.8
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "age group",
+   "group": "25-64",
+   "n": 33205,
+   "mean_cost": 2944.0,
+   "RMSE": 6133.9,
+   "MAE": 3358.4,
+   "RMSE_vs_overall_%": -4.4,
+   "MAE_vs_overall_%": -1.9,
+   "bias": 19.6
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "age group",
+   "group": "18-24",
+   "n": 3542,
+   "mean_cost": 5838.5,
+   "RMSE": 9848.1,
+   "MAE": 5011.0,
+   "RMSE_vs_overall_%": 53.5,
+   "MAE_vs_overall_%": 46.4,
+   "bias": -124.6
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "ES",
+   "n": 3739,
+   "mean_cost": 1625.0,
+   "RMSE": 3538.9,
+   "MAE": 1978.2,
+   "RMSE_vs_overall_%": -44.8,
+   "MAE_vs_overall_%": -42.2,
+   "bias": 135.3
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "GB",
+   "n": 5394,
+   "mean_cost": 1976.4,
+   "RMSE": 4660.2,
+   "MAE": 2598.7,
+   "RMSE_vs_overall_%": -27.4,
+   "MAE_vs_overall_%": -24.1,
+   "bias": 60.0
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "IL",
+   "n": 4455,
+   "mean_cost": 2993.0,
+   "RMSE": 5533.6,
+   "MAE": 3303.3,
+   "RMSE_vs_overall_%": -13.8,
+   "MAE_vs_overall_%": -3.5,
+   "bias": -46.4
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "JP",
+   "n": 1335,
+   "mean_cost": 973.7,
+   "RMSE": 2648.4,
+   "MAE": 1546.2,
+   "RMSE_vs_overall_%": -58.7,
+   "MAE_vs_overall_%": -54.8,
+   "bias": 201.1
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "FR",
+   "n": 4536,
+   "mean_cost": 2130.8,
+   "RMSE": 4543.2,
+   "MAE": 2630.0,
+   "RMSE_vs_overall_%": -29.2,
+   "MAE_vs_overall_%": -23.2,
+   "bias": 80.2
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "US",
+   "n": 9907,
+   "mean_cost": 6479.3,
+   "RMSE": 10671.3,
+   "MAE": 6551.9,
+   "RMSE_vs_overall_%": 66.3,
+   "MAE_vs_overall_%": 91.4,
+   "bias": -267.8
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "DE",
+   "n": 5789,
+   "mean_cost": 2819.8,
+   "RMSE": 6101.3,
+   "MAE": 3501.3,
+   "RMSE_vs_overall_%": -4.9,
+   "MAE_vs_overall_%": 2.3,
+   "bias": 6.5
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "BR",
+   "n": 3156,
+   "mean_cost": 1197.1,
+   "RMSE": 2221.2,
+   "MAE": 1444.8,
+   "RMSE_vs_overall_%": -65.4,
+   "MAE_vs_overall_%": -57.8,
+   "bias": 175.6
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "IT",
+   "n": 4508,
+   "mean_cost": 2049.5,
+   "RMSE": 4146.3,
+   "MAE": 2408.2,
+   "RMSE_vs_overall_%": -35.4,
+   "MAE_vs_overall_%": -29.7,
+   "bias": 53.8
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "country",
+   "group": "PL",
+   "n": 2181,
+   "mean_cost": 1247.6,
+   "RMSE": 2393.8,
+   "MAE": 1526.6,
+   "RMSE_vs_overall_%": -62.7,
+   "MAE_vs_overall_%": -55.4,
+   "bias": 230.1
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "vehicle type",
+   "group": "suv",
+   "n": 10960,
+   "mean_cost": 4051.9,
+   "RMSE": 7653.7,
+   "MAE": 4621.7,
+   "RMSE_vs_overall_%": 19.3,
+   "MAE_vs_overall_%": 35.0,
+   "bias": -49.5
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "vehicle type",
+   "group": "sedan",
+   "n": 13916,
+   "mean_cost": 2549.1,
+   "RMSE": 4881.8,
+   "MAE": 2940.3,
+   "RMSE_vs_overall_%": -23.9,
+   "MAE_vs_overall_%": -14.1,
+   "bias": 42.3
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "vehicle type",
+   "group": "small",
+   "n": 12227,
+   "mean_cost": 1175.5,
+   "RMSE": 2353.6,
+   "MAE": 1491.4,
+   "RMSE_vs_overall_%": -63.3,
+   "MAE_vs_overall_%": -56.4,
+   "bias": 78.7
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "vehicle type",
+   "group": "pickup",
+   "n": 2985,
+   "mean_cost": 6484.0,
+   "RMSE": 11295.3,
+   "MAE": 6602.2,
+   "RMSE_vs_overall_%": 76.0,
+   "MAE_vs_overall_%": 92.9,
+   "bias": -33.6
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "vehicle type",
+   "group": "sports",
+   "n": 1840,
+   "mean_cost": 8066.9,
+   "RMSE": 14302.5,
+   "MAE": 8947.6,
+   "RMSE_vs_overall_%": 122.9,
+   "MAE_vs_overall_%": 161.4,
+   "bias": -97.3
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "vehicle type",
+   "group": "motorcycle",
+   "n": 3072,
+   "mean_cost": 2876.2,
+   "RMSE": 4191.9,
+   "MAE": 2626.9,
+   "RMSE_vs_overall_%": -34.7,
+   "MAE_vs_overall_%": -23.3,
+   "bias": -257.3
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "km reported",
+   "group": "reported",
+   "n": 39303,
+   "mean_cost": 2744.5,
+   "RMSE": 6018.6,
+   "MAE": 3231.5,
+   "RMSE_vs_overall_%": -6.2,
+   "MAE_vs_overall_%": -5.6,
+   "bias": 8.7
+  },
+  {
+   "model": "Elastic Net",
+   "slice": "km reported",
+   "group": "not reported",
+   "n": 5697,
+   "mean_cost": 5164.1,
+   "RMSE": 8677.2,
+   "MAE": 4746.3,
+   "RMSE_vs_overall_%": 35.2,
+   "MAE_vs_overall_%": 38.6,
+   "bias": -70.7
+  },
+  {
+   "model": "Random Forest",
+   "slice": "gender",
+   "group": "F",
+   "n": 20762,
+   "mean_cost": 2745.7,
+   "RMSE": 5931.4,
+   "MAE": 3185.0,
+   "RMSE_vs_overall_%": -8.4,
+   "MAE_vs_overall_%": -7.6,
+   "bias": 101.2
+  },
+  {
+   "model": "Random Forest",
+   "slice": "gender",
+   "group": "M",
+   "n": 24238,
+   "mean_cost": 3312.3,
+   "RMSE": 6910.3,
+   "MAE": 3674.5,
+   "RMSE_vs_overall_%": 6.7,
+   "MAE_vs_overall_%": 6.5,
+   "bias": 27.5
+  },
+  {
+   "model": "Random Forest",
+   "slice": "age group",
+   "group": "65+",
+   "n": 8253,
+   "mean_cost": 2284.4,
+   "RMSE": 5659.5,
+   "MAE": 3014.4,
+   "RMSE_vs_overall_%": -12.6,
+   "MAE_vs_overall_%": -12.6,
+   "bias": 0.6
+  },
+  {
+   "model": "Random Forest",
+   "slice": "age group",
+   "group": "25-64",
+   "n": 33205,
+   "mean_cost": 2944.0,
+   "RMSE": 6190.3,
+   "MAE": 3393.8,
+   "RMSE_vs_overall_%": -4.4,
+   "MAE_vs_overall_%": -1.6,
+   "bias": 96.5
+  },
+  {
+   "model": "Random Forest",
+   "slice": "age group",
+   "group": "18-24",
+   "n": 3542,
+   "mean_cost": 5838.5,
+   "RMSE": 9956.1,
+   "MAE": 4974.5,
+   "RMSE_vs_overall_%": 53.7,
+   "MAE_vs_overall_%": 44.2,
+   "bias": -124.6
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "ES",
+   "n": 3739,
+   "mean_cost": 1625.0,
+   "RMSE": 3566.7,
+   "MAE": 1974.4,
+   "RMSE_vs_overall_%": -44.9,
+   "MAE_vs_overall_%": -42.7,
+   "bias": 218.0
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "GB",
+   "n": 5394,
+   "mean_cost": 1976.4,
+   "RMSE": 4649.7,
+   "MAE": 2595.4,
+   "RMSE_vs_overall_%": -28.2,
+   "MAE_vs_overall_%": -24.7,
+   "bias": 10.8
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "IL",
+   "n": 4455,
+   "mean_cost": 2993.0,
+   "RMSE": 5662.2,
+   "MAE": 3307.9,
+   "RMSE_vs_overall_%": -12.6,
+   "MAE_vs_overall_%": -4.1,
+   "bias": -135.2
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "JP",
+   "n": 1335,
+   "mean_cost": 973.7,
+   "RMSE": 2663.6,
+   "MAE": 1599.0,
+   "RMSE_vs_overall_%": -58.9,
+   "MAE_vs_overall_%": -53.6,
+   "bias": 386.8
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "FR",
+   "n": 4536,
+   "mean_cost": 2130.8,
+   "RMSE": 4491.0,
+   "MAE": 2609.3,
+   "RMSE_vs_overall_%": -30.7,
+   "MAE_vs_overall_%": -24.3,
+   "bias": -18.0
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "US",
+   "n": 9907,
+   "mean_cost": 6479.3,
+   "RMSE": 10793.1,
+   "MAE": 6692.2,
+   "RMSE_vs_overall_%": 66.6,
+   "MAE_vs_overall_%": 94.1,
+   "bias": 16.0
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "DE",
+   "n": 5789,
+   "mean_cost": 2819.8,
+   "RMSE": 6180.5,
+   "MAE": 3508.9,
+   "RMSE_vs_overall_%": -4.6,
+   "MAE_vs_overall_%": 1.7,
+   "bias": -108.3
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "BR",
+   "n": 3156,
+   "mean_cost": 1197.1,
+   "RMSE": 2241.7,
+   "MAE": 1445.2,
+   "RMSE_vs_overall_%": -65.4,
+   "MAE_vs_overall_%": -58.1,
+   "bias": 500.7
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "IT",
+   "n": 4508,
+   "mean_cost": 2049.5,
+   "RMSE": 4121.2,
+   "MAE": 2340.5,
+   "RMSE_vs_overall_%": -36.4,
+   "MAE_vs_overall_%": -32.1,
+   "bias": -37.8
+  },
+  {
+   "model": "Random Forest",
+   "slice": "country",
+   "group": "PL",
+   "n": 2181,
+   "mean_cost": 1247.6,
+   "RMSE": 2371.0,
+   "MAE": 1547.8,
+   "RMSE_vs_overall_%": -63.4,
+   "MAE_vs_overall_%": -55.1,
+   "bias": 513.2
+  },
+  {
+   "model": "Random Forest",
+   "slice": "vehicle type",
+   "group": "suv",
+   "n": 10960,
+   "mean_cost": 4051.9,
+   "RMSE": 7719.3,
+   "MAE": 4699.6,
+   "RMSE_vs_overall_%": 19.2,
+   "MAE_vs_overall_%": 36.3,
+   "bias": 18.6
+  },
+  {
+   "model": "Random Forest",
+   "slice": "vehicle type",
+   "group": "sedan",
+   "n": 13916,
+   "mean_cost": 2549.1,
+   "RMSE": 4919.9,
+   "MAE": 2971.8,
+   "RMSE_vs_overall_%": -24.0,
+   "MAE_vs_overall_%": -13.8,
+   "bias": 114.5
+  },
+  {
+   "model": "Random Forest",
+   "slice": "vehicle type",
+   "group": "small",
+   "n": 12227,
+   "mean_cost": 1175.5,
+   "RMSE": 2326.9,
+   "MAE": 1462.8,
+   "RMSE_vs_overall_%": -64.1,
+   "MAE_vs_overall_%": -57.6,
+   "bias": 168.0
+  },
+  {
+   "model": "Random Forest",
+   "slice": "vehicle type",
+   "group": "pickup",
+   "n": 2985,
+   "mean_cost": 6484.0,
+   "RMSE": 11384.0,
+   "MAE": 6606.8,
+   "RMSE_vs_overall_%": 75.8,
+   "MAE_vs_overall_%": 91.6,
+   "bias": -75.6
+  },
+  {
+   "model": "Random Forest",
+   "slice": "vehicle type",
+   "group": "sports",
+   "n": 1840,
+   "mean_cost": 8066.9,
+   "RMSE": 14534.2,
+   "MAE": 9119.9,
+   "RMSE_vs_overall_%": 124.4,
+   "MAE_vs_overall_%": 164.4,
+   "bias": 109.6
+  },
+  {
+   "model": "Random Forest",
+   "slice": "vehicle type",
+   "group": "motorcycle",
+   "n": 3072,
+   "mean_cost": 2876.2,
+   "RMSE": 4277.1,
+   "MAE": 2584.5,
+   "RMSE_vs_overall_%": -34.0,
+   "MAE_vs_overall_%": -25.1,
+   "bias": -345.5
+  },
+  {
+   "model": "Random Forest",
+   "slice": "km reported",
+   "group": "reported",
+   "n": 39303,
+   "mean_cost": 2744.5,
+   "RMSE": 6059.9,
+   "MAE": 3266.6,
+   "RMSE_vs_overall_%": -6.4,
+   "MAE_vs_overall_%": -5.3,
+   "bias": 123.9
+  },
+  {
+   "model": "Random Forest",
+   "slice": "km reported",
+   "group": "not reported",
+   "n": 5697,
+   "mean_cost": 5164.1,
+   "RMSE": 8833.7,
+   "MAE": 4704.4,
+   "RMSE_vs_overall_%": 36.4,
+   "MAE_vs_overall_%": 36.4,
+   "bias": -369.1
+  }
+ ],
+ "gender_ablation": {
+  "rmse_with": 6416.721594179763,
+  "rmse_without": 6416.33194207118,
+  "fold_rmse_with_mean": 6408.006244170009,
+  "fold_rmse_without_mean": 6407.623110456987
+ },
+ "missingness": {
+  "cost_km_missing": 5164.136212041425,
+  "cost_km_reported": 2744.517975727044,
+  "cost_prior_missing": 3920.417568427753,
+  "cost_prior_present": 2985.568397916766,
+  "by_country": {
+   "km_missing_rate": {
+    "BR": 0.155,
+    "DE": 0.118,
+    "ES": 0.128,
+    "FR": 0.108,
+    "GB": 0.091,
+    "IL": 0.099,
+    "IT": 0.142,
+    "JP": 0.082,
+    "PL": 0.17,
+    "US": 0.152
+   },
+   "prior_claims_missing_rate": {
+    "BR": 0.206,
+    "DE": 0.045,
+    "ES": 0.082,
+    "FR": 0.046,
+    "GB": 0.047,
+    "IL": 0.053,
+    "IT": 0.08,
+    "JP": 0.043,
+    "PL": 0.149,
+    "US": 0.049
+   }
+  }
+ },
+ "final_rf_leaf": 5
+}
