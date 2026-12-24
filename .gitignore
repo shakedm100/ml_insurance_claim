@@ -4,5 +4,5 @@ __pycache__/
 *.pyc
 .remember/
 ~$*
-report.pdf
-report.docx
+/report.pdf
+/report.docx

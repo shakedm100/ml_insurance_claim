@@ -8,6 +8,7 @@ using only fields known when the contract is signed. Course final project (Machi
 | File | Content |
 |---|---|
 | `notebook.ipynb` | Full analysis: data cleaning, leakage check, exploration for management, `prepare_data`, Elastic Net and Random Forest with 10-fold CV, complexity curve, error analysis, fairness analysis |
+| `reports/report.pdf` | The written report |
 | `model.pkl` | The trained **Elastic Net** pipeline (preprocessing + model), fitted on all 45,000 rows |
 | `src/prepare.py` | `prepare_data(df)`: raw `dataset.csv`-shaped DataFrame → model features. Also written by the notebook via `%%writefile` |
 | `src/pipelines.py` | The sklearn pipelines (imputation, scaling, one-hot encoding, model) |
@@ -33,7 +34,7 @@ $env:JUPYTER_PATH = "$PWD\.venv\share\jupyter"
 
 A full run takes about 35 minutes on a 24-thread machine (nested CV for two Elastic Nets plus a gender ablation, and 6 × 10-fold forests for the
 complexity curve). It regenerates `model.pkl`, `reports/figures/*.png` and `reports/results.json`.
-The written report is submitted separately and is not part of this repository. `tools/build_report.py` and `tools/build_report_docx.py` generated early drafts of it; running them overwrites any `report.pdf` / `report.docx` in this folder.
+The written report is in `reports/report.pdf`. `tools/build_report.py` and `tools/build_report_docx.py` generated early drafts of it; running them overwrites any `report.pdf` / `report.docx` in the root folder, not the final report.
 
 ## Predicting on new data (test-time sequence)
 
