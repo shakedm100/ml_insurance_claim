@@ -63,7 +63,7 @@ I use the mean as the summary of all three metrics, because it reflects every fo
 
 * **Age works together with the car.** The age terms on their own are small, for example +20 NIS per standard deviation for new driver. The largest age-related terms are products: +124 NIS for vehicle value × new driver, +87 NIS for engine hp × new driver and +79 NIS for US × 18-24. So young and new drivers are expensive mainly when the car is powerful or expensive, or when they drive in the US.
 * **Combined effect (left).** If every driver were 18, the average prediction would be 4,192 NIS. It is 2,771 NIS at 60 and 3,621 NIS at 80. This is the U-shape that the straight line missed.
-* **Age matters most for powerful cars (right).** The prediction for sports cars falls from 11,416 NIS at 18 to 6,427 NIS at 60, and rises back to 8,974 NIS at 80. For small cars it falls only from 1,454 NIS to about 1,000-1,100 NIS from 30 on. So the company should price age and car together, and not add the same surcharge to every young driver.
+* **Age matters most for powerful cars (right).** The prediction for sports cars falls from 11,416 NIS at 18 to 6,427 NIS at 60, and rises back to 8,974 NIS at 80. For small cars it falls only from 1,454 NIS to about 900-1,100 NIS from 30 on. So the company should price age and car together, and not add the same surcharge to every young driver.
 
 These are associations, not causes. Age, license years and experience are correlated, so the model splits the effect between them. The combined curves are more reliable than any single coefficient.
 
